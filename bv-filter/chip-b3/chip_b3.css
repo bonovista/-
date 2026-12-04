@@ -1,0 +1,51 @@
+/* 칩 B3 · 오렌지 실 (2026-12-04 태진 확정)
+   켜짐은 오렌지 실 하나로만 표시한다 — 탭 아래 기준선, 켜진 탭의 테두리·글자, 켜진 필터 칩의 테두리·글자·건수.
+   켜진 탭은 기준선을 끊고 내려앉아 서류철 탭처럼 열린다(margin-bottom:-1px 로 기준선을 덮는다).
+   Filter 는 검정 상자를 걷어내고 다른 탭과 같은 실선 상자로. 패널이 열렸거나 조건이 걸리면 테두리만 오렌지.
+   실 색 #C2551A — 흰 바탕 대비 4.6:1(작은 글자 기준 4.5:1 통과). 색을 바꿀 땐 이 블록의 #C2551A 를 모두 바꾼다.
+
+   넣는 곳: 카페24 PC 스킨·모바일 스킨의 사용자 CSS — 두 스킨에 같은 블록이 있다.
+   아래 "바꾸기 전" 11줄을 찾아 이 블록 전체로 바꾼다. 선택자 강도(html.bv-gt-page body …)는 예전 줄과 같아서
+   bv_gender.js 가 넣는 bv-gt-fix · bv-ft-style 보다 늘 이긴다.
+
+   바꾸기 전 (모노톤 층, 2026-11):
+   html .bv-ft{border-bottom-color:#E6E6E3}
+   html .bv-sqt{border-right-color:#E6E6E3;border-bottom-color:#E6E6E3;border-left-color:#E6E6E3}
+   html .bv-sqt-go{border-color:#E6E6E3}
+   html .bv-ft-chip{border-color:#E6E6E3}
+   html .bv-ft-chip.sel{background-color:#F0F0EE;border-color:#F0F0EE}
+   html.bv-gt-page body .bv-gt a{border-top-color:#E6E6E3;border-right-color:#E6E6E3;border-left-color:#E6E6E3}
+   html.bv-gt-page body .bv-gt a.on{border-color:transparent}
+   html.bv-gt-page body .bv-gt-ind{background-color:#F0F0EE}
+   html.bv-gt-page body .bv-gt a[data-ft]{background-color:#191510;border-color:#191510}
+   html.bv-gt-page body .bv-gt a[data-ft]:hover{background-color:#3A342C;border-color:#3A342C}
+   html.bv-gt-page body .bv-gt a[data-ft].act{background-color:#F0F0EE;border-color:#F0F0EE}
+*/
+
+/* 패널·검색 트레이의 가는 선 (그대로) */
+html .bv-ft{border-bottom-color:#E6E6E3}
+html .bv-sqt{border-right-color:#E6E6E3;border-bottom-color:#E6E6E3;border-left-color:#E6E6E3}
+html .bv-sqt-go{border-color:#E6E6E3}
+
+/* 필터 칩: 각진 실선 상자. 켜지면 오렌지 실 + 오렌지 글자 */
+html .bv-ft-chip{border-color:#E6E6E3;border-radius:0}
+html .bv-ft-chip.sel{background-color:#FFFFFF;border-color:#C2551A;color:#C2551A;font-weight:500}
+html .bv-ft-chip.sel i{color:#C2551A}
+
+/* 탭 줄: 기준선이 오렌지 실 */
+html.bv-gt-page body .bv-gt{border-bottom-color:#C2551A}
+html.bv-gt-page body .bv-gt a{border-top-color:#E6E6E3;border-right-color:#E6E6E3;border-left-color:#E6E6E3}
+/* 꺼진 탭 글자: PC 도 모바일(2026-11-22 접근성 수정)과 같은 #6F675C — PC 의 #8B877E 는 10.5px 에서 대비 3.6:1 */
+html.bv-gt-page body .bv-gt a:not(.on):not([data-ft]){color:#6F675C}
+html.bv-gt-page body .bv-gt a:not(.on):not([data-ft]):hover{color:#1C1B18}
+/* 켜진 탭: 오렌지 실로 열리고 기준선을 1px 덮는다. 아래 여백을 1px 늘려 글자 자리는 그대로 (PC 7→8, 모바일 9→10) */
+html.bv-gt-page body .bv-gt a.on{border-color:#C2551A;color:#C2551A;background-color:#FFFFFF;margin-bottom:-1px;padding-bottom:8px}
+html.bv-gt-page.bv-gt-mo body .bv-gt a.on{padding-bottom:10px}
+/* 미끄러지는 회색 면은 쓰지 않는다 — 켜짐은 실로만. 요소와 움직임 코드는 그대로 두고 색만 지운다 */
+html.bv-gt-page body .bv-gt-ind{background-color:transparent}
+
+/* Filter: 검정 상자 대신 같은 실선 상자. 열렸거나 조건이 걸리면(.act) 테두리만 오렌지, 건수는 오렌지 */
+html.bv-gt-page body .bv-gt a[data-ft]{background-color:#FFFFFF;border-color:#E6E6E3;color:#1C1B18}
+html.bv-gt-page body .bv-gt a[data-ft]:hover{background-color:#FFFFFF;border-color:#C4BFB6;color:#1C1B18}
+html.bv-gt-page body .bv-gt a[data-ft].act{background-color:#FFFFFF;border-color:#C2551A;color:#1C1B18}
+html.bv-gt-page body .bv-gt a[data-ft] b{color:#C2551A}
