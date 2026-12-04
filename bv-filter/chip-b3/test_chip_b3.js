@@ -1,5 +1,6 @@
 /* 칩 B3 확인 — 실사이트를 열고, 스킨 사용자 CSS(optimizer_user.php) 응답에서 "바꾸기 전" 11줄을 chip_b3.css 로 바꿔 끼운 뒤 계산된 스타일을 본다.
-   사용: node test_chip_b3.js [저장 폴더]      (playwright 필요)
+   사용: node test_chip_b3.js [저장 폴더] [--live]      (playwright 필요)
+   --live 를 붙이면 바꿔 끼우지 않고 지금 사이트를 그대로 확인한다(카페24 반영 뒤).
    - 카페24 에 올리기 전에 "스킨에서 그 줄을 이 블록으로 바꾸면 이렇게 된다"를 그대로 재현한다. 순서·선택자 강도까지 실제와 같다.
    - 필터 패널은 색인 서버(bv-data…workers.dev)를 받아야 열린다. 못 받는 환경이면 같은 마크업의 패널을 붙여서 칩 모양만 본다.
    - 저장 폴더에 before-/after- 모바일·PC 스크린샷을 남긴다. */
@@ -7,7 +8,9 @@ const fs = require("fs");
 const path = require("path");
 const { chromium, devices } = require("playwright");
 
-const OUT = process.argv[2] || path.join(__dirname, "shots");
+/* --live: 바꿔 끼우지 않고 지금 사이트를 그대로 본다 — 카페24 에 붙여 넣은 뒤 반영됐는지 확인할 때 */
+const LIVE = process.argv.includes("--live");
+const OUT = process.argv.slice(2).find((a) => !a.startsWith("--")) || path.join(__dirname, "shots");
 const URL = "https://bonovista.com/product/list.html?cate_no=24";
 const ORANGE = "rgb(194, 85, 26)", INK = "rgb(28, 27, 24)", HAIR = "rgb(230, 230, 227)", WHITE = "rgb(255, 255, 255)", GRAY = "rgb(111, 103, 92)";
 
@@ -81,9 +84,9 @@ const check = (label, got, want) => { const ok = got === want; if (!ok) fail++; 
     const before = await open(browser, opt, false);
     await shot(before.page, path.join(OUT, `before-${name}.png`), W); await before.ctx.close();
 
-    const r = await open(browser, opt, true);
+    const r = await open(browser, opt, !LIVE);
     console.log(`\n# ${name} — 사용자 CSS ${r.seen}개 중 ${r.swapped}개 교체 · 패널 ${r.real ? "실제" : "모의(색인 서버 못 받음)"}`);
-    check("바꾸기 전 블록을 찾아 교체", r.swapped >= 1, true);
+    if (!LIVE) check("바꾸기 전 블록을 찾아 교체", r.swapped >= 1, true);
     const c = await r.page.evaluate(() => {
       /* 탭에 color·border-color 전환(0.2초)이 걸려 있어, 클래스를 바꾸고 바로 읽으면 중간값이 나온다 — 재는 동안만 끈다 */
       const nt = document.createElement("style"); nt.textContent = "*,*::before,*::after{transition:none!important}"; document.head.appendChild(nt);

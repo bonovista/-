@@ -14,10 +14,10 @@
 
 지금 검정 Filter와 회색 채움은 `bv_gender.js`가 칠하는 색이 아니다. 카페24 스킨의 **사용자 CSS**(모노톤 층, 2026-11)가 그 위에 덮어쓴 색이다. 그래서 고칠 곳도 거기다.
 
-1. 카페24 관리자 → 디자인 → **PC 스킨** 편집 → 사용자 CSS 파일들에서 `bv-gt-ind{background-color:#F0F0EE}`를 검색한다.
+1. 카페24 관리자 → 디자인 → **PC 스킨(skin4)** 편집 → 사용자 CSS 파일들에서 `bv-gt-ind{background-color:#F0F0EE}`를 검색한다. 사이트 전체에 걸리는 규칙들(#bvLogin, .bv-detail 버튼) 바로 뒤에 있어서, 공통으로 불리는 `css/bvloader.css`일 가능성이 높다.
 2. 그 줄이 들어 있는 11줄 블록을 찾는다. `html .bv-ft{border-bottom-color:#E6E6E3}`부터 `html.bv-gt-page body .bv-gt a[data-ft].act{…}`까지이고, 정확한 11줄은 `chip_b3.css` 머리 주석의 "바꾸기 전"에 있다.
 3. 그 블록을 `chip_b3.css` 전체로 바꾼다.
-4. **모바일 스킨**에도 같은 블록이 있으니 1~3을 똑같이 한다.
+4. **모바일 스킨(mobile6)**에도 같은 블록이 있으니 1~3을 똑같이 한다.
 
 선택자 강도(`html.bv-gt-page body …`)가 예전 줄과 같아서, `bv_gender.js`가 넣는 `bv-gt-fix`·`bv-ft-style`보다 순서와 상관없이 이긴다. 검색 트레이(`.bv-sqt`)의 칩도 같은 모양을 따라간다.
 
@@ -25,6 +25,12 @@
 
 ```bash
 node test_chip_b3.js [저장 폴더]
+```
+
+카페24에 붙여 넣은 뒤에는 `--live`를 붙여 실제 사이트를 그대로 확인한다. 바꿔 끼우지 않으므로, 아직 반영 전이면 FAIL이 나온다.
+
+```bash
+node test_chip_b3.js --live
 ```
 
 실사이트를 열고, 사용자 CSS 응답에서 "바꾸기 전" 블록을 `chip_b3.css`로 바꿔 끼운 다음 모바일과 PC에서 각각 20개 항목을 확인한다. 카페24에 올렸을 때와 같은 순서와 선택자 강도로 재현된다. 필터 패널은 실제로 열어서 Size 세 번째(M)와 Material 첫 번째(울)를 눌러 둔다. 색인 서버를 못 받는 환경이면 같은 마크업의 패널을 붙인다. `before-*.png`·`after-*.png` 스크린샷을 남긴다(기본 `./shots`).
