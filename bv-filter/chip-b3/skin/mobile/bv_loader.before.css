@@ -1,0 +1,163 @@
+/* =========================================================
+   BV-LOADER — 로고 로딩 (시안 2 점에서 글자로 · 시안 3 작은 점 로더)
+   테스트 스킨 mobile19, 2026-10-15. 태진 선택 2·3번.
+   - 2번: 방문(세션) 첫 화면에서 점 아홉 개가 모여 꼼지락거리다 로고로 피어난 뒤 걷힘
+     head 의 한 줄 스크립트가 html.bv-intro 를 붙이면 첫 그림부터 종이색으로 가림.
+     bv_loader.js 가 못 돌아도 가림막은 4.5초 뒤 저절로 걷힘(안전장치).
+   - 3번: 장바구니·구매하기를 누르면 버튼 안에 3×3 점이 b→a 순서로 숨쉼
+   - 그다음 페이지부터는 머리글 로고 자리(PC 왼쪽·모바일 상단)에서 같은 움직임: head 스크립트가 html.bv-logo-pending 을
+     붙이면 로고 그림을 잠깐 숨김. JS 가 못 돌아도 3.5초 뒤 로고가 저절로 다시 보임(안전장치).
+   ========================================================= */
+/* 2026-10-16 태진: 첫 접속 전체 화면 가림막은 끔(지연이 큼). 다음 페이지 로고 자리·버튼 점만 씀. 되살리려면 이전 판(f83dbcb2) */
+
+html.bv-logo-pending .xans-layout-logotop img { visibility: hidden; animation: bvLogoSafety 0s linear 3.5s forwards; }
+@keyframes bvLogoSafety { to { visibility: visible; } }
+.bv-logo-anim { position: absolute; overflow: visible; pointer-events: none; display: block; }
+
+.bv-intro-layer {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 2147483001;
+  background: #F5F3EE;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity .4s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.bv-intro-layer.is-out { opacity: 0; pointer-events: none; }
+.bv-intro-layer svg { width: 128px; height: 128px; overflow: visible; display: block; }
+
+.bv-mini { width: 16px; height: 16px; margin-right: 8px; flex: 0 0 auto; display: inline-block; vertical-align: -2px; overflow: visible; }
+.bv-mini circle { transform-box: fill-box; transform-origin: center; opacity: .32; animation: bvMini 1.25s ease-in-out infinite; }
+@keyframes bvMini {
+  0%, 100% { opacity: .32; transform: scale(1); }
+  16% { opacity: 1; transform: scale(1.45); }
+  32% { opacity: .32; transform: scale(1); }
+}
+.bv-busy { pointer-events: none; }
+.bv-busy-img { position: relative; display: inline-block; }
+.bv-mini.bv-mini-over { position: absolute; right: 9px; top: 50%; width: 14px; height: 14px; margin: -7px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bv-mini circle { animation: none; opacity: 1; }
+  .bv-intro-layer { display: none; }
+}
+
+/* ── 2026-10-16 2판: 모바일 로딩 표시 두 곳을 로고 점으로 ──
+   점은 bv_loader.js 가 버튼 점과 같은 인라인 SVG 로 넣는다(data-bv-dots 표시). 원래 링·점 셋은 그때만 숨김.
+   14:24 1판(CSS 배경 속 SVG 애니메이션)은 아이폰에서 페이지가 죽어 14:50 에 되돌림 */
+html body #bvScrollOv { background: #F5F3EE; }
+html body #bvScrollOv[data-bv-dots] .bvSpin { display: none; }
+.bv-mini.bv-mini-ov { width: 40px; height: 40px; margin: 0; color: #A8482E; }
+html.bv-gt-mo body .bv-gt-loading[data-bv-dots] i { display: none; }
+.bv-mini.bv-mini-gt { width: 22px; height: 22px; margin: 0; color: #A8482E; }
+
+/* BV-THUMBAR 2026-11-06 — 목록 사진 칸 높이를 미리 2:3 으로 잡는다(사진이 뜨기 전 카드 89px → 376px).
+   뒤로가기 복원이 엉뚱한 줄에 떨어지고, 돌아온 자리에서 위로 올릴 때 화면이 튀던 원인. 실제 사진이 다른 비율이면 뜬 뒤엔 그 비율을 따른다(auto). 되돌리기 = 이 블록 삭제 */
+ul.prdList .thumbnail img{aspect-ratio:auto 2/3}
+
+/* 2026-11-08 BV-TONE1108 — AI 티 덜기 2차: 목록 칩·필터 라벨, 상세 실측 라벨을 문장형·자간 0으로(원래 글꼴 그대로). 되돌리기 = 이 블록 삭제 */
+html.bv-gt-page .bv-gt a,html.bv-gt-page .bv-gt a span,html.bv-gt-page .bv-gt a b{text-transform:none!important;letter-spacing:0!important}
+html.bv-gt-page .bv-gt-title>h2:not(#bv-x),html.bv-gt-page .bv-gt-title>h3:not(#bv-x),html.bv-gt-page .bv-gt-title>h3>span:not(#bv-x){letter-spacing:0!important}
+html .bv-ft-lab,html .bv-ft-reset{text-transform:none!important;letter-spacing:0!important}
+html body .bv-detail .xans-product-additional>.cont.bv-addinfo>.bv-label{letter-spacing:0!important}
+html body .bv-detail .xans-product-additional>.cont.bv-addinfo>.bv-note-label{text-transform:lowercase!important}
+html body .bv-detail .xans-product-additional>.cont.bv-addinfo>.bv-note-label::first-letter{text-transform:uppercase!important}
+
+/* 2026-11-08 BV-COLOR1108 — 바탕 흰색(태진 2번 선택): 크림 종이 #F5F3EE → #FFFFFF, 표지 → #F0F0EE, 선 → #DDDDD9, 칩 선 → #E6E6E3, 시에나·올리브 강조 → 잉크 #191510(올림 #3A342C), 세이지 → #F0F0EE, 상세 장바구니는 테두리 버튼. 화면 전용 규칙은 html:has(화면 표식)로 그 화면에만. 되돌리기 = 이 블록 삭제 */
+@supports selector(:has(*)){
+#bvLogin:not(#bv-c){--tint:#F0F0EE!important;--cover:#F0F0EE!important;--rule:#DDDDD9!important;--bg:#FFFFFF!important;--accent:#191510!important}
+:root:has(.bv-detail):not(#bv-c){--bv-paper-deep:#F0F0EE!important;--bv-line:#DDDDD9!important;--bv-paper:#FFFFFF!important;--bv-accent:#191510!important}
+html:root:has(.xans-member-join) #contents_sub:not(#bv-c)::before{background-color:#F0F0EE!important}
+html:root:has(.xans-member-join) .xans-member-join .agreeAll p:not(#bv-c){background-color:#F0F0EE!important}
+#bvLogin aside.bvl-cover:not(#bv-c){background-color:#F0F0EE!important}
+html:has(.endvideo) .srm-enter:not(#bv-c){background-color:#F0F0EE!important}
+html:has(.endvideo) .srm-film:not(#bv-c){background-color:#F0F0EE!important}
+html:has(.endvideo) .srm-m-film:not(#bv-c){background-color:#F0F0EE!important}
+html:has(section.visit) .bva-m .ed img:not(#bv-c){background-color:#F0F0EE!important}
+html:has(section.visit) .ed img:not(#bv-c){background-color:#F0F0EE!important}
+html:has(.endvideo) .endvideo video:not(#bv-c),html:has(.endvideo) .endvideo img:not(#bv-c){background-color:#F0F0EE!important}
+html:has(.endvideo) .grid img:not(#bv-c){background-color:#F0F0EE!important}
+html:has(.endvideo) .ph img:not(#bv-c){background-color:#F0F0EE!important}
+html:root:has(.xans-member-join):not(:has(#member_id)) #titleArea:not(#bv-c)::before{background-image:linear-gradient(to right, rgb(25, 21, 16) 0px, rgb(25, 21, 16) calc(50% - 4px), transparent calc(50% - 4px), transparent calc(50% + 4px), #DDDDD9 calc(50% + 4px))!important}
+html:root:has(.xans-member-join) .bvJoinHero .bvBenefit:not(#bv-c){border-left-color:#DDDDD9!important}
+html:root:has(.xans-member-join) .bvJoinHero .bvBenefit li:not(#bv-c){border-right-color:#DDDDD9!important;border-bottom-color:#DDDDD9!important}
+html:root:has(.xans-member-join) .xans-member-join .agreeArea:not(#bv-c){border-bottom-color:#DDDDD9!important}
+html:root:has(.xans-member-join) .xans-member-join .agreeArea .agree:not(#bv-c){border-top-color:#DDDDD9!important;border-right-color:#DDDDD9!important;border-bottom-color:#DDDDD9!important;border-left-color:#DDDDD9!important;background-color:#FFFFFF!important}
+html:root:has(.xans-member-join) .xans-member-join .agreeArea .check:not(#bv-c){border-bottom-color:#DDDDD9!important}
+html:root:has(.xans-member-join) .xans-member-join .agreeArea .contents:not(#bv-c){border-top-color:#DDDDD9!important;border-right-color:#DDDDD9!important;border-bottom-color:#DDDDD9!important;border-left-color:#DDDDD9!important;background-color:#FFFFFF!important}
+:root:has(section.visit):not(#bv-c){--line:#DDDDD9!important;--bg:#FFFFFF!important}
+html:has(.xans-member-join) .xans-member-join .agreeAll:not(#bv-c){border-top-color:#DDDDD9!important;border-right-color:#DDDDD9!important;border-bottom-color:#DDDDD9!important;border-left-color:#DDDDD9!important}
+html:has(.xans-member-join) .xans-member-join .agreeArea .btnMore:not(#bv-c){border-bottom-color:#DDDDD9!important}
+html:has(.xans-member-join) .xans-member-join .agreeArea .contents:not(#bv-c){border-top-color:#DDDDD9!important;border-right-color:#DDDDD9!important;border-bottom-color:#DDDDD9!important;border-left-color:#DDDDD9!important}
+html:has(.xans-member-join) .xans-member-join .ec-base-button .btnEm:not(#bv-c){border-bottom-color:#DDDDD9!important}
+:root:has(.endvideo):not(#bv-c){--line:#DDDDD9!important;--bg:#FFFFFF!important}
+#bvLogin .bvl-field input:-webkit-autofill:not(#bv-c){box-shadow:#FFFFFF 0px 0px 0px 1000px inset!important}
+html:has(#bvLogin) #wrap:not(#bv-c),html:has(#bvLogin) #container:not(#bv-c),html:has(#bvLogin) #contents_sub:not(#bv-c){background-color:#FFFFFF!important}
+.bv-intro-layer:not(#bv-c){background-color:#FFFFFF!important}
+html body #bvScrollOv:not(#bv-c){background-color:#FFFFFF!important}
+html:is(:has(#bvLogin),:has(section.visit)):not(#bv-c),html:is(:has(#bvLogin),:has(section.visit)) body:not(#bv-c){background-color:#FFFFFF!important}
+html:root:is(:has(#bvLogin),:has(.xans-member-join)) #wrap:not(#bv-c),html:root:is(:has(#bvLogin),:has(.xans-member-join)) #container:not(#bv-c),html:root:is(:has(#bvLogin),:has(.xans-member-join)) #contents:not(#bv-c){background-color:#FFFFFF!important}
+html:root:has(.xans-member-join) #wrap:not(#bv-c),html:root:has(.xans-member-join) #container:not(#bv-c),html:root:has(.xans-member-join) #contents_sub:not(#bv-c){background-color:#FFFFFF!important}
+html:root:has(.xans-member-join) .xans-member-join .ec-base-table table:not(#bv-c)::after{background-color:#FFFFFF!important}
+html:root:has(.xans-member-join) .xans-member-join input:-webkit-autofill:not(#bv-c){box-shadow:#FFFFFF 0px 0px 0px 1000px inset!important}
+html:root:is(:has(#bvLogin),:has(.xans-member-join)):not(#bv-c),html:root:is(:has(#bvLogin),:has(.xans-member-join)) body:not(#bv-c){background-color:#FFFFFF!important}
+html:has(.endvideo):not(#bv-c),html:has(.endvideo) body:not(#bv-c){background-color:#FFFFFF!important}
+html:has(.endvideo) .hv-sound:not(#bv-c){color:#FFFFFF!important}
+html:has(.endvideo) .hv-sound .dot:not(#bv-c){border-top-color:#FFFFFF!important;border-right-color:#FFFFFF!important;border-bottom-color:#FFFFFF!important;border-left-color:#FFFFFF!important}
+html:has(.endvideo) .hv-sound.on .dot:not(#bv-c){background-color:#FFFFFF!important}
+html:has(.endvideo) .hv-spec:not(#bv-c){color:#FFFFFF!important}
+html:has(.endvideo) .intro:not(#bv-c){color:#FFFFFF!important}
+html:has(.endvideo) .reg:not(#bv-c){color:#FFFFFF!important}
+html:has(.endvideo) .runtime:not(#bv-c){color:#FFFFFF!important}
+html:has(.xans-member-join) .xans-member-join .ec-base-button .btnSubmit:not(#bv-c){color:#FFFFFF!important}
+html:has(.endvideo) .srm-veil:not(#bv-c){background-color:#FFFFFF!important}
+.bv-mini.bv-mini-gt:not(#bv-c){color:#191510!important}
+.bv-mini.bv-mini-ov:not(#bv-c){color:#191510!important}
+html:root:has(.xans-member-join) .xans-member-join .ec-base-button .btnSubmit:not(#bv-c){border-top-color:#191510!important;border-right-color:#191510!important;border-bottom-color:#191510!important;border-left-color:#191510!important;background-color:#191510!important}
+html:root:has(.xans-member-join) .xans-member-join > .btnArea > a:first-child:not(#bv-c){background-color:#191510!important;border-top-color:#191510!important;border-right-color:#191510!important;border-bottom-color:#191510!important;border-left-color:#191510!important}
+html:has(.endvideo) .srm-enter:not(#bv-c)::after{background-color:#F0F0EE!important}
+html:has(.endvideo) .srm-veil.out:not(#bv-c){background-color:#F0F0EE!important}
+html:has(.endvideo) .srm-room:not(#bv-c){background-color:#F0F0EE!important}
+html:has(.bv-detail) .bv-detail .bv-btn-buy:hover:not(#bv-c),html:has(.bv-detail) .bv-detail.bv-p .xans-product-action .bv-btn-buy:hover:not(#bv-c){background-color:#3A342C!important}
+#bvLogin .bvl-primary:hover:not(#bv-c),html:root:has(.xans-member-join) .xans-member-join > .btnArea > a:first-child:hover:not(#bv-c){background-color:#3A342C!important;border-color:#3A342C!important}
+html:has(.bv-detail) .bv-detail .bv-btn-cart:not(#bv-c){background-color:#FFFFFF!important;color:#191510!important;box-shadow:inset 0 0 0 1px #191510!important}
+/* 성별 칩·필터·검색 트레이(bv_gender.js 번들, !important 없음): 상태 규칙(.on 투명·:hover·.act·.sel)이 그대로 이기도록 원래보다 한 단계만 높임 */
+html .bv-ft{border-bottom-color:#E6E6E3}
+html .bv-sqt{border-right-color:#E6E6E3;border-bottom-color:#E6E6E3;border-left-color:#E6E6E3}
+html .bv-sqt-go{border-color:#E6E6E3}
+html .bv-ft-chip{border-color:#E6E6E3}
+html .bv-ft-chip.sel{background-color:#F0F0EE;border-color:#F0F0EE}
+html.bv-gt-page body .bv-gt a{border-top-color:#E6E6E3;border-right-color:#E6E6E3;border-left-color:#E6E6E3}
+html.bv-gt-page body .bv-gt a.on{border-color:transparent}
+html.bv-gt-page body .bv-gt-ind{background-color:#F0F0EE}
+html.bv-gt-page body .bv-gt a[data-ft]{background-color:#191510;border-color:#191510}
+html.bv-gt-page body .bv-gt a[data-ft]:hover{background-color:#3A342C;border-color:#3A342C}
+html.bv-gt-page body .bv-gt a[data-ft].act{background-color:#F0F0EE;border-color:#F0F0EE}
+}
+/* 2026-11-08 BV-COLOR1108 묶음 갱신용 재저장 */
+
+/* 2026-11-08 BV-CARD1108 — 휴대폰 목록·검색 상품 카드 정리 (Almada 대조 시안3, 태진 확정)
+   사진 테두리 투명(칸 크기 그대로) · 브랜드 500·자간 0 · 보조 글자 회색 하나 #6F675C · 가격 잉크 · 칩·필터 Pretendard · 분류 목록 줄 사이 29px
+   범위: 분류 목록(.xans-product-listnormal)·검색 결과(.xans-search-result)의 ul.prdList, 칩·필터 .bv-gt. 줄 사이는 분류 목록만.
+   되돌리기 = 이 주석부터 끝까지 지움 */
+.xans-product-listnormal ul.prdList .thumbnail img,
+.xans-search-result ul.prdList .thumbnail img{border-color:transparent!important}
+.xans-product-listnormal ul.prdList .bvp-brand,
+.xans-search-result ul.prdList .bvp-brand{font-weight:500!important;letter-spacing:0!important}
+.xans-product-listnormal ul.prdList .bvp-type,
+.xans-product-listnormal ul.prdList .bvp-origin,
+.xans-product-listnormal ul.prdList .bv-ft-dim,
+.xans-search-result ul.prdList .bvp-type,
+.xans-search-result ul.prdList .bvp-origin,
+.xans-search-result ul.prdList .bv-ft-dim{color:#6F675C!important;letter-spacing:0!important}
+.xans-product-listnormal ul.prdList .description .spec p.price,
+.xans-search-result ul.prdList .description .spec p.price{color:#191510!important}
+.bv-gt a,
+.bv-gt a span{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo",sans-serif!important}
+.xans-product-listnormal ul.prdList.grid2>li{margin-bottom:21px!important}
+/* 2026-12-01 BV-ORIGIN1201 START: 목록 카드 원산지를 첫 줄 브랜드 옆으로 · 소문자 · 잉크 (태진 "첫번째줄에 브랜드 옆에 붙어야한다" "C1 잉크로 반영") · :has 못 읽는 옛 브라우저는 예전 모양 그대로 — 롤백=이 블록 삭제 */
+@supports selector(:has(*)){
+html:not(#bv-c) ul.prdList :is(span,a):has(> .bvp-brand + .bvp-type + .bvp-origin){display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;column-gap:.3em!important}
+html:not(#bv-c) ul.prdList .bvp-brand + .bvp-type + .bvp-origin{order:1!important;display:inline!important;margin:0!important;font-size:1em!important;font-weight:400!important;color:#1C1B18!important;text-transform:lowercase!important}
+html:not(#bv-c) ul.prdList .bvp-brand + .bvp-type:has(+ .bvp-origin){order:2!important;flex-basis:100%!important}
+}
+/* //BV-ORIGIN1201 END */
