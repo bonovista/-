@@ -1,5 +1,6 @@
 /* 검색 화면 성별 칩 깜빡임 회귀 테스트 — 라이브 검색 화면을 Chromium 으로 열고 bv_gender.js 만 바꿔 끼운다.
-   사용: node test_chip_flicker.js <bv_gender.js> [--g=w] [--pc]
+   사용: node test_chip_flicker.js <bv_gender.js | --live> [--g=w] [--pc]
+     --live  : 파일을 바꿔 끼우지 않고 사이트가 지금 내려주는 bv_gender.js 그대로 잰다(배포 확인용)
      --g=w|m : 진입 주소에 g= 를 달고 연다(스킨 v1 은 이 값을 기억해 되칠했다)
      --pc    : www 데스크톱 화면(PC 검색 스킨에는 v1 블록이 없어 원래 깜빡임이 없다 — 대조용)
    매 프레임(rAF) 켜진 칩을 기록해, 누른 칩에 도달한 뒤 다른 칩이 켜지면 깜빡임으로 센다.
@@ -9,8 +10,9 @@ const { chromium, devices } = require("playwright");
 const fs = require("fs");
 
 const file = process.argv[2];
-if (!file) { console.error("사용: node test_chip_flicker.js <bv_gender.js> [--g=w] [--pc]"); process.exit(2); }
-const js = fs.readFileSync(file, "utf8");
+if (!file) { console.error("사용: node test_chip_flicker.js <bv_gender.js | --live> [--g=w] [--pc]"); process.exit(2); }
+const LIVE = file === "--live";
+const js = LIVE ? null : fs.readFileSync(file, "utf8");
 const entryG = ((process.argv.find((a) => a.startsWith("--g=")) || "").split("=")[1]) || "";
 const PC = process.argv.includes("--pc");
 const HOST = PC ? "https://www.bonovista.com" : "https://m.bonovista.com";
@@ -19,7 +21,9 @@ const HOST = PC ? "https://www.bonovista.com" : "https://m.bonovista.com";
   const browser = await chromium.launch();
   const ctx = await browser.newContext(PC ? { viewport: { width: 1440, height: 900 } } : { ...devices["iPhone 13"] });
   const page = await ctx.newPage();
-  await page.route(/\/bono_main\/bv_gender\.js/, (r) => r.fulfill({ status: 200, contentType: "application/javascript", body: js }));
+  if (!LIVE) await page.route(/\/bono_main\/bv_gender\.js/, (r) => r.fulfill({ status: 200, contentType: "application/javascript", body: js }));
+  const served = [];                                                 /* 실제로 실행된 번들 판(첫 줄 at·수정 표식) */
+  page.on("response", async (r) => { if (/\/bono_main\/bv_gender\.js/.test(r.url())) { try { const t = await r.text(); served.push((t.match(/at:"([^"]+)"/) || [])[1] + (t.includes("var __srch") ? " (검색 칩 수정 포함)" : " (수정 없음)")); } catch (e) {} } });
   await page.addInitScript(() => {
     window.__log = [];
     let last = null;
@@ -66,6 +70,7 @@ const HOST = PC ? "https://www.bonovista.com" : "https://m.bonovista.com";
     console.log(`누름 ${g.padEnd(3)} 변화: ${states.map(([ts, s]) => `${s}@+${ts - t}ms`).join(" → ") || "(없음)"}  `
       + `${flick.length ? `✗ 깜빡임 ${flick.length}회·약 ${dur}ms` : reached ? "✓" : "✗ 목표 미도달"}  보이는 상품 ${vis[i]}`);
   });
+  if (served.length) console.log(`\n실행된 bv_gender.js: ${served.join(", ")}`);
   console.log(bad ? `\n깜빡임 있음 (${bad}/${marks.length})` : "\n깜빡임 없음");
   await browser.close();
   process.exit(bad ? 1 : 0);
